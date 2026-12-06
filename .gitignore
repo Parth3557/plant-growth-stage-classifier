@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+.ipynb_checkpoints/
+
+# Model weights (too large for GitHub - see README)
+*.pth
+*.pt
+*.keras
+*.h5
+
+# Data
+data/
+dataset/
+*.zip

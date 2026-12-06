@@ -1,0 +1,10 @@
+Flask==3.1.0
+flask-cors==5.0.1
+gunicorn==23.0.0
+torch --index-url https://download.pytorch.org/whl/cpu
+torchvision --index-url https://download.pytorch.org/whl/cpu
+timm
+numpy
+albumentations
+Pillow
+tensorflow-cpu==2.21.0

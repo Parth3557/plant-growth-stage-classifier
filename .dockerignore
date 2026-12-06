@@ -1,0 +1,10 @@
+__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+*.ipynb
+*.ipynb_checkpoints
+.env
+.vscode
+.idea

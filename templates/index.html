@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Plant Growth Stage Classifier - AI-Powered Botanical Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "error": "#a73b21",
+              "on-primary-container": "#005e17",
+              "on-tertiary-fixed": "#004e16",
+              "error-dim": "#791903",
+              "secondary-fixed-dim": "#f3ccbf",
+              "secondary": "#75584e",
+              "on-error-container": "#6e1400",
+              "on-error": "#fff7f6",
+              "outline": "#737d76",
+              "primary-container": "#91f78e",
+              "primary-fixed-dim": "#83e881",
+              "on-tertiary-fixed-variant": "#136e27",
+              "surface-container-low": "#eff5ef",
+              "secondary-dim": "#684d43",
+              "secondary-fixed": "#ffdbce",
+              "surface-container": "#e8f0e9",
+              "inverse-primary": "#91f78e",
+              "on-background": "#2b352f",
+              "surface-container-lowest": "#ffffff",
+              "surface": "#f6faf5",
+              "on-secondary": "#fff7f5",
+              "tertiary-fixed": "#a4fda4",
+              "on-primary-fixed-variant": "#00691a",
+              "inverse-on-surface": "#999e9a",
+              "on-secondary-fixed": "#533930",
+              "error-container": "#fd795a",
+              "surface-container-high": "#e2eae3",
+              "on-secondary-container": "#674b41",
+              "surface-tint": "#006f1d",
+              "background": "#f6faf5",
+              "on-surface": "#2b352f",
+              "secondary-container": "#ffdbce",
+              "on-tertiary-container": "#00631e",
+              "surface-bright": "#f6faf5",
+              "surface-variant": "#dae5dd",
+              "tertiary": "#136e27",
+              "on-primary-fixed": "#00480f",
+              "tertiary-fixed-dim": "#96ee97",
+              "surface-container-highest": "#dae5dd",
+              "primary": "#006f1d",
+              "tertiary-dim": "#00611e",
+              "primary-fixed": "#91f78e",
+              "on-primary": "#eaffe2",
+              "tertiary-container": "#a4fda4",
+              "on-surface-variant": "#57615b",
+              "on-secondary-fixed-variant": "#72554b",
+              "primary-dim": "#006118",
+              "inverse-surface": "#0b0f0d",
+              "surface-dim": "#d2ddd5",
+              "on-tertiary": "#eaffe4",
+              "outline-variant": "#aab5ad"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Be Vietnam Pro"],
+              "label": ["Be Vietnam Pro"],
+              "outfit": ["Outfit"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .green-shadow {
+            box-shadow: 0 20px 40px -10px rgba(0, 111, 29, 0.08);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .loading-pulse {
+            animation: pulse-soft 1.5s ease-in-out infinite;
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 0.5s ease-out forwards;
+        }
+        @keyframes progress-grow {
+            from { width: 0%; }
+        }
+        .animate-progress {
+            animation: progress-grow 0.8s ease-out forwards;
+        }
+        /* Hide default file input */
+        #fileInput { display: none; }
+        /* Image preview styling */
+        #imagePreview {
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="w-full top-0 sticky z-50 bg-[#f6faf5] dark:bg-[#1a1f1b]">
+<div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto w-full">
+<div class="text-xl font-bold text-[#2b352f] dark:text-[#eff5ef] flex items-center gap-2 font-['Plus_Jakarta_Sans'] tracking-tight">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
+                Plant Growth Stage Classifier
+            </div>
+<div class="hidden md:flex gap-8 items-center">
+<span class="text-[#006f1d] dark:text-[#91f78e] font-semibold border-b-2 border-[#006f1d] font-['Plus_Jakarta_Sans']">Analysis</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#006f1d] dark:text-[#91f78e]">eco</span>
+</div>
+</div>
+<div class="bg-[#eff5ef] dark:bg-[#2b352f] h-px w-full opacity-20"></div>
+</header>
+<main class="max-w-7xl mx-auto px-6 py-12 md:py-20 flex flex-col items-center">
+<!-- Hero Title Section -->
+<div class="text-center mb-16 max-w-3xl">
+<h1 class="font-headline text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight mb-6 leading-tight">
+                AI-Powered Plant Stage Detection <span class="text-primary italic">using Deep Learning</span>
+</h1>
+<p class="font-body text-lg text-on-surface-variant leading-relaxed">
+                Unlock precise botanical insights. Upload an image of your crop or houseplant to automatically identify its current biological growth phase with high-accuracy neural networks.
+            </p>
+</div>
+<!-- Main Content Grid -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Analysis Control Card -->
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-3xl p-8 md:p-10 green-shadow border border-outline-variant/10">
+<div class="space-y-8">
+<!-- Model Selection -->
+<div>
+<label class="block font-headline font-bold text-on-surface mb-3 text-sm uppercase tracking-wider">Select AI Architecture</label>
+<div class="relative">
+<select id="modelSelect" class="w-full bg-surface-container-low border-none rounded-xl py-4 px-5 appearance-none font-body text-on-surface focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer">
+<option value="EfficientNet">EfficientNet-B0 — Compact & Efficient</option>
+<option value="ViT">Vision Transformer (ViT) — Global Context Attention</option>
+<option value="ResNet50V2">ResNet50V2 — Deep Residual Learning</option>
+</select>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+<span class="material-symbols-outlined text-outline">expand_more</span>
+</div>
+</div>
+<p id="modelDescription" class="mt-2 text-xs text-on-surface-variant font-label px-1">EfficientNet optimizes both accuracy and efficiency by scaling depth, width, and resolution. Classes: Flowering, Fruiting, Mature, Seedling, Vegetative.</p>
+</div>
+<!-- Upload Zone -->
+<div>
+<div id="uploadZone" class="group relative border-2 border-dashed border-outline-variant/30 rounded-2xl bg-surface-container-low/50 hover:bg-surface-container-low hover:border-primary/40 transition-all duration-300 p-12 text-center cursor-pointer" onclick="document.getElementById('fileInput').click();">
+<input id="fileInput" accept="image/jpeg,image/png,image/jpg" type="file"/>
+<div id="uploadPlaceholder" class="flex flex-col items-center gap-4">
+<div class="w-16 h-16 rounded-full bg-primary-container/30 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">add_a_photo</span>
+</div>
+<div class="space-y-1">
+<p class="font-outfit font-bold text-xl text-on-surface">Drag & drop or click to upload</p>
+<p class="font-label text-sm text-on-surface-variant">JPG, PNG supported</p>
+</div>
+</div>
+<!-- Image Preview (hidden by default) -->
+<div id="previewContainer" class="hidden flex flex-col items-center gap-4">
+<img id="imagePreview" src="" alt="Uploaded plant image preview" class="w-full"/>
+<p id="fileName" class="font-label text-sm text-on-surface-variant"></p>
+<button onclick="event.stopPropagation(); clearImage();" class="text-xs font-label text-error hover:underline mt-1">Remove Image</button>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<button id="predictBtn" onclick="predictImage()" disabled class="w-full py-5 rounded-full bg-gradient-to-r from-primary to-primary-container text-surface-container-lowest font-headline font-extrabold text-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100">
+<span class="material-symbols-outlined">search</span>
+                        Predict Growth Stage
+                    </button>
+</div>
+</div>
+<!-- Preview & Results (Side Panel) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Image Preview Glass -->
+<div id="sidePreview" class="rounded-3xl overflow-hidden relative aspect-square bg-surface-container-high group flex items-center justify-center">
+<div id="sidePreviewPlaceholder" class="flex flex-col items-center gap-3 text-on-surface-variant">
+    <span class="material-symbols-outlined text-5xl opacity-30">image</span>
+    <p class="font-label text-sm opacity-50">Your image preview will appear here</p>
+</div>
+<img id="sidePreviewImg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 hidden" src="" alt="Plant preview"/>
+<div class="absolute top-4 left-4">
+<span class="bg-surface/80 backdrop-blur-md px-4 py-2 rounded-full text-xs font-bold font-label uppercase tracking-widest text-primary border border-white/20">Input Preview</span>
+</div>
+</div>
+<!-- Prediction Results -->
+<div id="resultsCard" class="bg-surface-container-lowest rounded-3xl p-8 green-shadow border border-outline-variant/10 hidden">
+<div class="flex justify-between items-start mb-8">
+<div>
+<h3 class="font-headline font-bold text-on-surface-variant text-sm uppercase tracking-widest mb-1">Detected Phase</h3>
+<p id="predictedClass" class="font-outfit text-3xl font-bold text-on-surface flex items-center gap-2">
+                                —
+</p>
+</div>
+<div id="confidenceBadge" class="bg-primary-container text-on-primary-container font-headline font-bold px-4 py-2 rounded-xl text-lg">
+                            —
+                        </div>
+</div>
+<!-- Confidence Breakdown (Dynamically generated) -->
+<div id="breakdownContainer" class="space-y-5">
+</div>
+<div class="mt-8 pt-8 border-t border-outline-variant/10 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-sm">verified</span>
+</div>
+<p id="modelUsedNote" class="text-xs text-on-surface-variant font-body">
+                            Select a model and upload an image to see predictions.
+                        </p>
+</div>
+</div>
+
+<!-- Loading State -->
+<div id="loadingCard" class="bg-surface-container-lowest rounded-3xl p-8 green-shadow border border-outline-variant/10 hidden">
+<div class="flex flex-col items-center gap-4 py-8">
+<div class="w-16 h-16 rounded-full bg-primary-container/30 flex items-center justify-center loading-pulse">
+    <span class="material-symbols-outlined text-primary text-3xl">neurology</span>
+</div>
+<p class="font-headline font-bold text-on-surface">Analyzing Plant...</p>
+<p class="font-label text-sm text-on-surface-variant">Loading model & running inference</p>
+</div>
+</div>
+
+<!-- Error State -->
+<div id="errorCard" class="bg-surface-container-lowest rounded-3xl p-8 green-shadow border border-error/20 hidden">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-full bg-error-container/30 flex items-center justify-center flex-shrink-0">
+    <span class="material-symbols-outlined text-error text-sm">error</span>
+</div>
+<div>
+    <h3 class="font-headline font-bold text-error mb-1">Prediction Error</h3>
+    <p id="errorMessage" class="text-sm text-on-surface-variant font-body"></p>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+<!-- Descriptive Bento Grid -->
+<div class="w-full mt-24 grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low p-8 rounded-3xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary mb-4 text-3xl">psychology</span>
+<h4 class="font-headline font-bold text-on-surface mb-2">Three Model Architectures</h4>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed">Choose from EfficientNet-B0, Vision Transformer (ViT), or ResNet50V2 — each offering unique strengths for plant classification.</p>
+</div>
+<div class="bg-surface-container-low p-8 rounded-3xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-tertiary mb-4 text-3xl">precision_manufacturing</span>
+<h4 class="font-headline font-bold text-on-surface mb-2">Confidence Breakdown</h4>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed">See the full probability distribution across all growth stages, giving you transparent insight into the model's reasoning.</p>
+</div>
+<div class="bg-surface-container-low p-8 rounded-3xl border border-outline-variant/10">
+<span class="material-symbols-outlined text-secondary mb-4 text-3xl">cloud_done</span>
+<h4 class="font-headline font-bold text-on-surface mb-2">Lazy Model Loading</h4>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed">Models are loaded on-demand when selected, optimizing memory usage and ensuring efficient resource allocation.</p>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full border-t border-[#aab5ad]/15 bg-[#f6faf5] dark:bg-[#1a1f1b]">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 py-12 max-w-7xl mx-auto w-full">
+<p class="font-['Be_Vietnam_Pro'] text-sm text-[#2b352f] dark:text-[#aab5ad]">© 2025 Plant Growth Stage Classifier. Built with Flask & Deep Learning.</p>
+<div class="flex gap-8 mt-6 md:mt-0">
+<span class="text-[#2b352f] opacity-60 font-['Be_Vietnam_Pro'] text-sm">EfficientNet</span>
+<span class="text-[#2b352f] opacity-60 font-['Be_Vietnam_Pro'] text-sm">ViT</span>
+<span class="text-[#2b352f] opacity-60 font-['Be_Vietnam_Pro'] text-sm">ResNet50V2</span>
+</div>
+</div>
+</footer>
+
+<script>
+// ========== MODEL DESCRIPTIONS ==========
+const MODEL_INFO = {
+    "EfficientNet": {
+        desc: "EfficientNet-B0 scales depth, width, and resolution for compact yet powerful classification. Classes: Flowering, Fruiting, Mature, Seedling, Vegetative.",
+    },
+    "ViT": {
+        desc: "Vision Transformer (ViT) uses self-attention to capture global context across the entire image. Classes: Seedling, Vegetative, Flowering, Fruiting, Mature.",
+    },
+    "ResNet50V2": {
+        desc: "ResNet50V2 uses deep residual connections for robust feature extraction. Classes: Germination, Vegetative, Flowering, Harvesting.",
+    }
+};
+
+const STAGE_EMOJIS = {
+    "flowering": "🌸",
+    "fruiting": "🍎",
+    "mature": "🌳",
+    "seedling": "🌱",
+    "vegetative": "🌿",
+    "germination": "🌰",
+    "harvesting": "🌾",
+};
+
+const BAR_COLORS = [
+    "bg-primary",
+    "bg-tertiary",
+    "bg-tertiary-fixed-dim",
+    "bg-secondary-fixed-dim",
+    "bg-secondary",
+];
+
+// ========== DOM REFERENCES ==========
+const modelSelect = document.getElementById('modelSelect');
+const modelDescription = document.getElementById('modelDescription');
+const fileInput = document.getElementById('fileInput');
+const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const previewContainer = document.getElementById('previewContainer');
+const imagePreview = document.getElementById('imagePreview');
+const fileName = document.getElementById('fileName');
+const predictBtn = document.getElementById('predictBtn');
+const sidePreviewPlaceholder = document.getElementById('sidePreviewPlaceholder');
+const sidePreviewImg = document.getElementById('sidePreviewImg');
+const resultsCard = document.getElementById('resultsCard');
+const loadingCard = document.getElementById('loadingCard');
+const errorCard = document.getElementById('errorCard');
+const predictedClass = document.getElementById('predictedClass');
+const confidenceBadge = document.getElementById('confidenceBadge');
+const breakdownContainer = document.getElementById('breakdownContainer');
+const modelUsedNote = document.getElementById('modelUsedNote');
+const errorMessage = document.getElementById('errorMessage');
+
+// ========== MODEL SELECT CHANGE ==========
+modelSelect.addEventListener('change', () => {
+    const selected = modelSelect.value;
+    modelDescription.textContent = MODEL_INFO[selected].desc;
+});
+
+// ========== FILE INPUT CHANGE ==========
+fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        imagePreview.src = ev.target.result;
+        sidePreviewImg.src = ev.target.result;
+        sidePreviewImg.classList.remove('hidden');
+        sidePreviewPlaceholder.classList.add('hidden');
+        
+        uploadPlaceholder.classList.add('hidden');
+        previewContainer.classList.remove('hidden');
+        fileName.textContent = file.name;
+        predictBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+});
+
+// ========== DRAG AND DROP ==========
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('border-primary/60', 'bg-primary-container/10');
+});
+uploadZone.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('border-primary/60', 'bg-primary-container/10');
+});
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('border-primary/60', 'bg-primary-container/10');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        fileInput.dispatchEvent(new Event('change'));
+    }
+});
+
+// ========== CLEAR IMAGE ==========
+function clearImage() {
+    fileInput.value = '';
+    imagePreview.src = '';
+    sidePreviewImg.src = '';
+    sidePreviewImg.classList.add('hidden');
+    sidePreviewPlaceholder.classList.remove('hidden');
+    uploadPlaceholder.classList.remove('hidden');
+    previewContainer.classList.add('hidden');
+    predictBtn.disabled = true;
+    resultsCard.classList.add('hidden');
+    errorCard.classList.add('hidden');
+}
+
+// ========== PREDICT ==========
+async function predictImage() {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const selectedModel = modelSelect.value;
+
+    // Show loading, hide results/error
+    loadingCard.classList.remove('hidden');
+    resultsCard.classList.add('hidden');
+    errorCard.classList.add('hidden');
+    predictBtn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('model_type', selectedModel);
+
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || 'An unknown error occurred.');
+        }
+
+        // Hide loading
+        loadingCard.classList.add('hidden');
+        
+        // Show results
+        displayResults(data);
+
+    } catch (err) {
+        loadingCard.classList.add('hidden');
+        errorCard.classList.remove('hidden');
+        errorCard.classList.add('animate-fade-in-up');
+        errorMessage.textContent = err.message;
+        predictBtn.disabled = false;
+    }
+}
+
+// ========== DISPLAY RESULTS ==========
+function displayResults(data) {
+    const emoji = STAGE_EMOJIS[data.predicted_class.toLowerCase()] || "🌿";
+    
+    predictedClass.innerHTML = `${capitalize(data.predicted_class)} <span class="text-2xl">${emoji}</span>`;
+    confidenceBadge.textContent = `${(data.confidence * 100).toFixed(1)}%`;
+    
+    // Build breakdown bars
+    breakdownContainer.innerHTML = '';
+    const entries = Object.entries(data.breakdown)
+        .sort((a, b) => b[1] - a[1]);
+    
+    entries.forEach(([className, prob], index) => {
+        const pct = (prob * 100).toFixed(1);
+        const barColor = BAR_COLORS[index % BAR_COLORS.length];
+        const stageEmoji = STAGE_EMOJIS[className.toLowerCase()] || "";
+        
+        const barHTML = `
+        <div class="space-y-2 animate-fade-in-up" style="animation-delay: ${index * 100}ms;">
+            <div class="flex justify-between font-label text-xs font-bold text-on-surface-variant uppercase tracking-tighter">
+                <span>${stageEmoji} ${capitalize(className)}</span>
+                <span>${pct}%</span>
+            </div>
+            <div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full animate-progress" style="width: ${pct}%;"></div>
+            </div>
+        </div>`;
+        breakdownContainer.innerHTML += barHTML;
+    });
+    
+    modelUsedNote.textContent = `Prediction made using ${data.model_used} model. Confidence reflects the model's certainty in the detected growth phase.`;
+    
+    resultsCard.classList.remove('hidden');
+    resultsCard.classList.add('animate-fade-in-up');
+    predictBtn.disabled = false;
+}
+
+function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+</script>
+</body></html>
